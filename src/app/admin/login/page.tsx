@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Lock, LogIn, ShieldAlert, Mail, Key } from "lucide-react"
+import { Lock, LogIn, ShieldAlert, Mail, Key, Info } from "lucide-react"
 import { useAuth, useUser } from "@/firebase"
 import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
@@ -44,10 +44,11 @@ export default function AdminLoginPage() {
       })
       router.push("/admin/dashboard")
     } catch (err: any) {
-      console.error(err)
       let message = "Google sign-in failed. Please try again."
-      if (err.code === 'auth/configuration-not-found') {
-        message = "Firebase configuration issue. Please check project settings."
+      if (err.code === 'auth/popup-closed-by-user') {
+        message = "Login popup closed. Please try again."
+      } else if (err.code === 'auth/operation-not-allowed') {
+        message = "Google Sign-In is not enabled in Firebase Console."
       }
       setError(message)
       setLoading(false)
@@ -73,17 +74,19 @@ export default function AdminLoginPage() {
       })
       router.push("/admin/dashboard")
     } catch (err: any) {
-      console.error(err)
-      let message = "Invalid email or password."
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-        message = "Invalid email or password."
-      } else if (err.code === 'auth/invalid-email') {
-        message = "The email address is badly formatted."
-      } else if (err.code === 'auth/api-key-not-valid') {
-        message = "Firebase API Key is invalid. Please check environment variables."
-      } else {
-        message = "Authentication failed. Please try again."
+      let message = "Invalid credentials."
+      
+      // auth/invalid-credential is the common error for both wrong password and missing user
+      if (err.code === 'auth/invalid-credential') {
+        message = "Invalid email or password. Please verify your credentials or create the user in the Firebase Console."
+      } else if (err.code === 'auth/user-disabled') {
+        message = "This account has been disabled."
+      } else if (err.code === 'auth/operation-not-allowed') {
+        message = "Email/Password login is not enabled in Firebase Console."
+      } else if (err.code === 'auth/too-many-requests') {
+        message = "Too many failed attempts. Please try again later."
       }
+      
       setError(message)
     } finally {
       setLoading(false)
@@ -91,8 +94,8 @@ export default function AdminLoginPage() {
   }
 
   if (authLoading) return (
-    <div className="min-h-screen flex items-center justify-center">
-      <div className="h-10 w-10 border-4 border-primary border-t-transparent rounded-full animate-spin" />
+    <div className="min-h-screen flex items-center justify-center bg-secondary/10">
+      <div className="h-12 w-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
     </div>
   )
 
@@ -113,9 +116,11 @@ export default function AdminLoginPage() {
           </CardHeader>
           <CardContent className="space-y-6 px-8">
             {error && (
-              <div className="bg-destructive/10 text-destructive p-4 rounded-2xl flex items-center gap-3 text-sm border border-destructive/20 animate-in shake duration-300">
-                <ShieldAlert className="h-5 w-5 shrink-0" />
-                <p className="font-bold">{error}</p>
+              <div className="bg-destructive/10 text-destructive p-4 rounded-2xl flex flex-col gap-2 text-sm border border-destructive/20 animate-in shake duration-300">
+                <div className="flex items-center gap-3">
+                  <ShieldAlert className="h-5 w-5 shrink-0" />
+                  <p className="font-bold">{error}</p>
+                </div>
               </div>
             )}
             
@@ -162,7 +167,7 @@ export default function AdminLoginPage() {
                 <span className="w-full border-t" />
               </div>
               <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-white px-4 text-muted-foreground font-bold tracking-widest">Or continue with</span>
+                <span className="bg-white px-4 text-muted-foreground font-bold tracking-widest">Or</span>
               </div>
             </div>
 
@@ -193,6 +198,11 @@ export default function AdminLoginPage() {
               </svg>
               Google Workspace
             </Button>
+            
+            <div className="pt-2 flex items-start gap-2 text-[10px] text-muted-foreground font-medium leading-tight">
+              <Info className="h-3 w-3 shrink-0 mt-0.5 text-primary" />
+              <p>To use Email/Password login, ensure the user has been created in the Firebase Authentication console and the provider is enabled.</p>
+            </div>
           </CardContent>
           <CardFooter className="bg-secondary/20 p-8 flex justify-center">
             <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest text-center opacity-60">

@@ -1,17 +1,15 @@
-
 'use client';
 
 /**
- * Firebase configuration object utilizing environment variables.
- * These variables are defined in your .env file.
+ * Firebase configuration object using the credentials provided.
  */
 export const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID,
+  apiKey: "AIzaSyCTvZIZADebL1iBi0G-XqjTJUvDnPAQNAQ",
+  authDomain: "studio-4057281839-69b07.firebaseapp.com",
+  projectId: "studio-4057281839-69b07",
+  storageBucket: "studio-4057281839-69b07.firebasestorage.app",
+  messagingSenderId: "174727713917",
+  appId: "1:174727713917:web:1ada1eec351b7270eccd14"
 };
 
 /**
@@ -19,12 +17,5 @@ export const firebaseConfig = {
  */
 export const isFirebaseConfigValid = () => {
   const { apiKey, projectId, appId } = firebaseConfig;
-  
-  if (!apiKey || !projectId || !appId) return false;
-
-  // Placeholder check to prevent runtime errors with default templates
-  const placeholders = ['your-api-key', 'your-project-id', 'your-app-id', ''];
-  if (placeholders.includes(apiKey) || placeholders.includes(projectId) || placeholders.includes(appId)) return false;
-
-  return true;
+  return !!(apiKey && projectId && appId && !apiKey.includes('your-'));
 };
