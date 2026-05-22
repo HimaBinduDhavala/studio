@@ -14,7 +14,8 @@ const PersonalizedWellnessSuggestionsInputSchema = z.object({
   screenTimeHours: z.number().describe('Daily screen time in hours.'),
   sleepHours: z.number().describe('Daily sleep hours.'),
   bedtimeUsage: z.boolean().describe('Whether the user uses screens at bedtime.'),
-  stressLevel: z.string().describe('A description of the user\u2019s stress level.'),
+  stressLevel: z.number().describe('User reported stress level on a scale of 1-10.'),
+  studyDistractionLevel: z.number().describe('User reported study distraction level on a scale of 1-10.'),
   riskCategory: z
     .enum(['Healthy Balance', 'Moderate Risk', 'High Risk'])
     .describe('The calculated digital wellness risk category for the user.'),
@@ -48,14 +49,15 @@ Here is the student's data:
 Daily Screen Time: {{{screenTimeHours}}} hours
 Daily Sleep Hours: {{{sleepHours}}} hours
 Screen Usage at Bedtime: {{#if bedtimeUsage}}Yes{{else}}No{{/if}}
-Stress Level: {{{stressLevel}}}
+Stress Level (1-10): {{{stressLevel}}}
+Study Distraction Level (1-10): {{{studyDistractionLevel}}}
 Digital Wellness Risk Category: {{{riskCategory}}}
 
-Based on this information, provide a list of 3-5 personalized suggestions to help the student improve their digital wellness. Focus on specific advice related to their reported habits and risk category.
+Based on this information, provide a list of 3-5 personalized suggestions to help the student improve their digital wellness. Focus on specific advice related to their reported habits, distraction levels, and risk category.
 
 For 'Healthy Balance' users, suggest ways to maintain good habits and explore new healthy practices.
-For 'Moderate Risk' users, suggest clear steps to reduce identified risks.
-For 'High Risk' users, provide gentle but firm guidance towards significant changes and highlight the benefits of these changes.`,
+For 'Moderate Risk' users, suggest clear steps to reduce identified risks, especially focusing on sleep and focus.
+For 'High Risk' users, provide gentle but firm guidance towards significant changes, highlighting the benefits of reducing screen time and improving sleep hygiene.`,
 });
 
 const personalizedWellnessSuggestionsFlow = ai.defineFlow(
