@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { ShieldCheck, HeartPulse, ListChecks, Lock, UserCircle, Activity } from "lucide-react"
+import { ShieldCheck, HeartPulse, ListChecks, UserCircle, Activity } from "lucide-react"
 import { useUser } from "@/firebase"
 
 const navItems = [
@@ -18,66 +18,86 @@ export function Navigation() {
   const { user } = useUser()
 
   return (
-    <nav className="fixed top-6 left-0 right-0 z-50 px-2 sm:px-4 pointer-events-none">
-      <div className="container mx-auto flex h-16 items-center justify-between px-3 sm:px-6 bg-white/95 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-full pointer-events-auto">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-1.5 group shrink-0">
-          <div className="rounded-lg bg-primary p-1.5 text-white shadow-lg group-hover:rotate-12 transition-transform">
-            <Activity className="h-4 w-4 sm:h-5 sm:w-5" />
-          </div>
-          <span className="font-headline text-base sm:text-lg font-black tracking-tighter text-foreground hidden xs:inline-block">Mindful</span>
-        </Link>
+    <nav className="fixed top-6 left-0 right-0 z-50 px-4 pointer-events-none">
+      <div className="container mx-auto flex h-16 items-center justify-between px-6 bg-white/95 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-full pointer-events-auto">
+        
+        {/* Logo and App Name */}
+        <div className="flex items-center gap-8">
+          <Link href="/" className="flex items-center gap-2 group shrink-0">
+            <div className="rounded-xl bg-primary p-2 text-white shadow-lg group-hover:rotate-12 transition-transform">
+              <Activity className="h-5 w-5" />
+            </div>
+            <span className="font-headline text-xl font-black tracking-tighter text-foreground">MindfulScreen</span>
+          </Link>
 
-        {/* Navigation Items - Optimized single row with no scrolling */}
-        <div className="flex items-center gap-0.5 sm:gap-2 md:gap-4">
-          {navItems.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "text-[9px] sm:text-xs md:text-sm font-bold transition-all hover:text-primary relative group flex items-center gap-1 sm:gap-1.5 whitespace-nowrap px-1 sm:px-2 py-2",
-                pathname === item.href ? "text-primary" : "text-muted-foreground"
-              )}
-            >
-              <item.icon className="h-3 w-3 sm:h-4 sm:w-4 opacity-50 group-hover:opacity-100 transition-opacity hidden md:inline-block" />
-              <span>{item.name}</span>
-              {pathname === item.href && (
-                <span className="absolute bottom-1 left-1 sm:left-2 right-1 sm:right-2 h-0.5 bg-primary rounded-full" />
-              )}
-            </Link>
-          ))}
-          
-          {/* Auth Item */}
+          {/* Navigation Items - Inline with Logo */}
+          <div className="hidden lg:flex items-center gap-1">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "text-sm font-bold transition-all hover:text-primary relative group flex items-center gap-2 px-3 py-2",
+                  pathname === item.href ? "text-primary" : "text-muted-foreground"
+                )}
+              >
+                <span>{item.name}</span>
+                {pathname === item.href && (
+                  <span className="absolute bottom-1 left-3 right-3 h-0.5 bg-primary rounded-full" />
+                )}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        {/* Right Side: Auth Action */}
+        <div className="flex items-center">
           {user ? (
             <Link
               href="/admin/dashboard"
+              title="Admin Dashboard"
               className={cn(
-                "flex items-center gap-1 sm:gap-1.5 text-[9px] sm:text-xs md:text-sm font-bold px-2 sm:px-4 py-1.5 rounded-full transition-all whitespace-nowrap shrink-0 ml-1 sm:ml-2",
-                pathname.startsWith("/admin") 
-                  ? "bg-primary text-white shadow-md" 
-                  : "text-muted-foreground hover:text-primary hover:bg-secondary/50"
+                "flex items-center justify-center h-10 w-10 rounded-full bg-primary text-white shadow-lg transition-all hover:scale-110 active:scale-95",
+                pathname.startsWith("/admin") && "ring-2 ring-primary ring-offset-2"
               )}
             >
-              <UserCircle className="h-3 w-3 sm:h-4 sm:w-4" />
-              <span className="hidden xs:inline-block">Dashboard</span>
-              <span className="xs:hidden">Admin</span>
+              <UserCircle className="h-6 w-6" />
             </Link>
           ) : (
             <Link
               href="/admin/login"
+              title="Admin Login"
               className={cn(
-                "flex items-center gap-1 sm:gap-1.5 text-[9px] sm:text-xs md:text-sm font-bold transition-all hover:text-primary group whitespace-nowrap px-1 sm:px-2 py-2 ml-1 sm:ml-2 relative",
-                pathname === "/admin/login" ? "text-primary" : "text-muted-foreground"
+                "flex items-center justify-center h-10 w-10 rounded-full bg-primary text-white shadow-lg transition-all hover:scale-110 active:scale-95",
+                pathname === "/admin/login" && "ring-2 ring-primary ring-offset-2"
               )}
             >
-              <Lock className="h-3 w-3 sm:h-4 sm:w-4 opacity-50 group-hover:opacity-100 transition-opacity hidden md:inline-block" />
-              <span>Login</span>
-              {pathname === "/admin/login" && (
-                <span className="absolute bottom-1 left-1 sm:left-2 right-1 sm:right-2 h-0.5 bg-primary rounded-full" />
-              )}
+              <UserCircle className="h-6 w-6" />
             </Link>
           )}
+
+          {/* Mobile Menu Indicator (Optional - items always visible but small on tiny screens) */}
+          <div className="lg:hidden flex ml-4 items-center gap-2">
+            {/* Fallback for mobile view to keep it compact */}
+            <span className="text-[10px] font-bold text-muted-foreground hidden sm:block">Menu</span>
+          </div>
         </div>
+      </div>
+
+      {/* Mobile-only secondary bar for links if screen is too narrow */}
+      <div className="lg:hidden container mx-auto mt-2 flex justify-center gap-4 py-2 px-4 pointer-events-auto overflow-x-auto no-scrollbar">
+        {navItems.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            className={cn(
+              "text-[10px] sm:text-xs font-bold whitespace-nowrap px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-md shadow-sm border",
+              pathname === item.href ? "text-primary border-primary/20 bg-primary/5" : "text-muted-foreground border-transparent"
+            )}
+          >
+            {item.name}
+          </Link>
+        ))}
       </div>
     </nav>
   )
