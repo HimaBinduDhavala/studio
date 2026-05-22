@@ -33,7 +33,6 @@ export default function AdminLoginPage() {
       await signInWithPopup(auth, provider)
       router.push("/admin/dashboard")
     } catch (err: any) {
-      console.error(err)
       setError(err.message || "Failed to authenticate with Google.")
       setLoading(false)
     }
@@ -42,33 +41,37 @@ export default function AdminLoginPage() {
   if (authLoading) return null
 
   return (
-    <div className="min-h-screen bg-secondary/20">
+    <div className="min-h-screen bg-secondary/10 flex flex-col">
       <Navigation />
-      <div className="container mx-auto px-4 py-24 flex items-center justify-center">
+      <div className="flex-1 container mx-auto px-4 flex items-center justify-center py-12">
         <Card className="max-w-md w-full shadow-2xl border-none">
           <CardHeader className="text-center space-y-4">
-            <div className="h-16 w-16 bg-primary/10 text-primary rounded-2xl flex items-center justify-center mx-auto">
-              <Lock className="h-8 w-8" />
+            <div className="h-20 w-20 bg-primary/10 text-primary rounded-[24px] flex items-center justify-center mx-auto">
+              <Lock className="h-10 w-10" />
             </div>
             <div>
-              <CardTitle className="text-3xl font-headline">Admin Access</CardTitle>
-              <CardDescription>Secure portal for authorized administrators.</CardDescription>
+              <CardTitle className="text-3xl font-headline font-bold">Admin Portal</CardTitle>
+              <CardDescription className="text-base">Secure access for authorized educators and staff.</CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
             {error && (
-              <div className="bg-destructive/10 text-destructive p-3 rounded-xl flex items-center gap-2 text-sm">
-                <ShieldAlert className="h-4 w-4" />
-                {error}
+              <div className="bg-destructive/10 text-destructive p-4 rounded-2xl flex items-center gap-3 text-sm border border-destructive/20">
+                <ShieldAlert className="h-5 w-5 shrink-0" />
+                <p>{error}</p>
               </div>
             )}
-            <p className="text-sm text-center text-muted-foreground">
-              Sign in with your authorized educator or administrator account to access student wellness analytics.
-            </p>
+            <div className="bg-secondary/30 p-4 rounded-2xl">
+              <p className="text-sm text-center text-muted-foreground leading-relaxed">
+                Log in with your authorized Google account to access student wellness analytics, feedback reports, and AI insights.
+              </p>
+            </div>
           </CardContent>
           <CardFooter>
-            <Button className="w-full rounded-full h-12" onClick={handleGoogleLogin} disabled={loading}>
-              {loading ? "Authenticating..." : (
+            <Button className="w-full rounded-full h-14 text-lg font-bold" onClick={handleGoogleLogin} disabled={loading}>
+              {loading ? (
+                "Authenticating..."
+              ) : (
                 <>
                   Sign In with Google <LogIn className="ml-2 h-5 w-5" />
                 </>
