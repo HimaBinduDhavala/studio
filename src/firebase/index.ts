@@ -8,11 +8,11 @@ import { firebaseConfig, isFirebaseConfigValid } from './config';
 
 /**
  * Initializes Firebase services safely. 
- * Returns null for services if the configuration is invalid to prevent runtime crashes.
+ * Returns null for services if the configuration is invalid.
  */
 export function initializeFirebase() {
   if (!isFirebaseConfigValid()) {
-    // Return null silently; the FirebaseClientProvider handles this by showing the setup UI
+    // We return null and let the Provider show a setup UI if necessary
     return null;
   }
 
@@ -22,7 +22,6 @@ export function initializeFirebase() {
     const auth = getAuth(app);
     return { app, firestore, auth };
   } catch (error) {
-    // If initialization fails due to malformed config, log it and return null
     console.error('Firebase initialization error:', error);
     return null;
   }

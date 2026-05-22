@@ -3,7 +3,7 @@
 
 /**
  * Firebase configuration object utilizing environment variables.
- * These variables should be defined in your .env or .env.local file.
+ * These variables are defined in your .env file.
  */
 export const firebaseConfig = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -16,17 +16,15 @@ export const firebaseConfig = {
 
 /**
  * Validates if the essential Firebase configuration properties are present and valid.
- * This prevents the app from crashing due to missing or placeholder credentials.
  */
 export const isFirebaseConfigValid = () => {
   const { apiKey, projectId, appId } = firebaseConfig;
   
-  // Basic presence check
   if (!apiKey || !projectId || !appId) return false;
 
   // Placeholder check to prevent runtime errors with default templates
-  const placeholders = ['your-api-key', 'your-project-id', 'your-app-id'];
-  if (placeholders.some(p => [apiKey, projectId, appId].includes(p))) return false;
+  const placeholders = ['your-api-key', 'your-project-id', 'your-app-id', ''];
+  if (placeholders.includes(apiKey) || placeholders.includes(projectId) || placeholders.includes(appId)) return false;
 
   return true;
 };
