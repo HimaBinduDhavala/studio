@@ -11,8 +11,11 @@ import { firebaseConfig, isFirebaseConfigValid } from './config';
  * Returns null for services if the configuration is invalid to prevent runtime crashes.
  */
 export function initializeFirebase() {
+  // Check if configuration is valid before attempting initialization
   if (!isFirebaseConfigValid()) {
-    console.error('Firebase configuration is missing or invalid. Please check your environment variables.');
+    // We log a warning instead of an error to avoid triggering the Next.js error overlay
+    // during the initial setup phase.
+    console.warn('Firebase configuration is pending. Please configure your .env file.');
     return null;
   }
 
