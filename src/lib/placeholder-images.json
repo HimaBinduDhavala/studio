@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-wellness",
+      "description": "A person looking at a peaceful landscape instead of a phone.",
+      "imageUrl": "https://picsum.photos/seed/mindful1/1200/600",
+      "imageHint": "mindful wellness"
+    },
+    {
+      "id": "digital-detox",
+      "description": "Stylized clock and smartphone icon showing balance.",
+      "imageUrl": "https://picsum.photos/seed/mindful2/400/300",
+      "imageHint": "digital detox"
+    },
+    {
+      "id": "sdg-health",
+      "description": "Icons representing health and quality education (SDG 3 and 4).",
+      "imageUrl": "https://picsum.photos/seed/mindful3/400/300",
+      "imageHint": "global health"
+    }
+  ]
 }
