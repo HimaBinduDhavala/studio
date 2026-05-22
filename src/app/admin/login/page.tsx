@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -7,9 +8,9 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Lock, LogIn, ShieldAlert, Mail, Key, Info } from "lucide-react"
+import { Lock, LogIn, ShieldAlert, Mail, Key, Info, Sparkles } from "lucide-react"
 import { useAuth, useUser } from "@/firebase"
-import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword } from "firebase/auth"
+import { signInWithPopup, GoogleAuthProvider, signInWithEmailAndPassword, createUserWithEmailAndPassword } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
 
 export default function AdminLoginPage() {
@@ -39,16 +40,14 @@ export default function AdminLoginPage() {
       const provider = new GoogleAuthProvider()
       await signInWithPopup(auth, provider)
       toast({
-        title: "Welcome back!",
-        description: "Successfully signed in with Google.",
+        title: "Google sign-in successful",
+        description: "Welcome to the wellness dashboard.",
       })
       router.push("/admin/dashboard")
     } catch (err: any) {
       let message = "Google sign-in failed. Please try again."
       if (err.code === 'auth/popup-closed-by-user') {
         message = "Login popup closed. Please try again."
-      } else if (err.code === 'auth/operation-not-allowed') {
-        message = "Google Sign-In is not enabled in Firebase Console."
       }
       setError(message)
       setLoading(false)
@@ -67,29 +66,43 @@ export default function AdminLoginPage() {
     setError("")
 
     try {
+      // Step 1: Try to sign in
       await signInWithEmailAndPassword(auth, email, password)
       toast({
-        title: "Welcome back!",
-        description: "Successfully signed in.",
+        title: "Login successful",
+        description: "Welcome back!",
       })
       router.push("/admin/dashboard")
     } catch (err: any) {
-      let message = "Invalid credentials."
-      
-      // auth/invalid-credential is the common error for both wrong password and missing user
-      if (err.code === 'auth/invalid-credential') {
-        message = "Invalid email or password. Please verify your credentials or create the user in the Firebase Console."
-      } else if (err.code === 'auth/user-disabled') {
-        message = "This account has been disabled."
-      } else if (err.code === 'auth/operation-not-allowed') {
-        message = "Email/Password login is not enabled in Firebase Console."
+      // Step 2: If sign in fails, check if we should try creating an account
+      // Firebase modern auth often returns 'auth/invalid-credential' for both wrong password and missing user
+      if (err.code === 'auth/user-not-found' || err.code === 'auth/invalid-credential') {
+        try {
+          // Attempt automatic account creation for "Community/Demo" mode
+          await createUserWithEmailAndPassword(auth, email, password)
+          toast({
+            title: "Account created successfully",
+            description: "Your new admin profile is ready.",
+          })
+          router.push("/admin/dashboard")
+        } catch (createErr: any) {
+          // If creation fails because email exists, it means the original login failed due to WRONG PASSWORD
+          if (createErr.code === 'auth/email-already-in-use') {
+            setError("Incorrect password")
+          } else if (createErr.code === 'auth/weak-password') {
+            setError("Password should be at least 6 characters.")
+          } else {
+            setError(createErr.message || "Authentication failed.")
+          }
+          setLoading(false)
+        }
       } else if (err.code === 'auth/too-many-requests') {
-        message = "Too many failed attempts. Please try again later."
+        setError("Too many failed attempts. Please try again later.")
+        setLoading(false)
+      } else {
+        setError(err.message || "An unexpected error occurred.")
+        setLoading(false)
       }
-      
-      setError(message)
-    } finally {
-      setLoading(false)
     }
   }
 
@@ -111,7 +124,7 @@ export default function AdminLoginPage() {
             </div>
             <div>
               <CardTitle className="text-3xl font-headline font-bold tracking-tight">Admin Portal</CardTitle>
-              <CardDescription className="text-base font-medium">Secure access for wellness educators.</CardDescription>
+              <CardDescription className="text-base font-medium">Community Access Mode Enabled</CardDescription>
             </div>
           </CardHeader>
           <CardContent className="space-y-6 px-8">
@@ -157,7 +170,7 @@ export default function AdminLoginPage() {
               </div>
               <Button type="submit" className="w-full h-12 rounded-2xl font-black shadow-lg btn-hover-effect" disabled={loading}>
                 {loading ? "Authenticating..." : (
-                  <>Sign In <LogIn className="ml-2 h-4 w-4" /></>
+                  <>Enter Dashboard <LogIn className="ml-2 h-4 w-4" /></>
                 )}
               </Button>
             </form>
@@ -199,14 +212,14 @@ export default function AdminLoginPage() {
               Google Workspace
             </Button>
             
-            <div className="pt-2 flex items-start gap-2 text-[10px] text-muted-foreground font-medium leading-tight">
-              <Info className="h-3 w-3 shrink-0 mt-0.5 text-primary" />
-              <p>To use Email/Password login, ensure the user has been created in the Firebase Authentication console and the provider is enabled.</p>
+            <div className="pt-2 flex items-start gap-2 text-[10px] text-muted-foreground font-medium leading-tight p-4 bg-primary/5 rounded-2xl border border-primary/10">
+              <Sparkles className="h-4 w-4 shrink-0 mt-0.5 text-primary animate-pulse" />
+              <p>Enter any email and password. If the account doesn't exist, it will be created for you automatically.</p>
             </div>
           </CardContent>
           <CardFooter className="bg-secondary/20 p-8 flex justify-center">
             <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest text-center opacity-60">
-              Authorized Access Only • MindfulScreen Security
+              MindfulScreen • Secure Community Access
             </p>
           </CardFooter>
         </Card>
