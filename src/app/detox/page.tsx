@@ -6,7 +6,7 @@ import { Navigation } from "@/components/navigation"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
-import { CheckCircle2, Trophy, Flame, Calendar as CalendarIcon, SmartphoneOff } from "lucide-react"
+import { CircleCheck, Trophy, Flame, Calendar as CalendarIcon, Smartphone } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const detoxDays = [
@@ -66,7 +66,7 @@ export default function DetoxTrackerPage() {
                 </div>
                 <div className="bg-white rounded-2xl p-4 shadow-sm border flex items-center gap-3">
                   <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
-                    <SmartphoneOff className="h-6 w-6" />
+                    <Smartphone className="h-6 w-6" />
                   </div>
                   <div>
                     <div className="text-sm text-muted-foreground">Challenge</div>
@@ -108,7 +108,7 @@ export default function DetoxTrackerPage() {
                     isCompleted ? "translate-x-0" : "translate-x-full"
                   )}>
                     <div className="bg-primary text-white p-2 rounded-bl-3xl shadow-lg">
-                      <CheckCircle2 className="h-6 w-6" />
+                      <CircleCheck className="h-6 w-6" />
                     </div>
                   </div>
 

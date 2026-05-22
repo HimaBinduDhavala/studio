@@ -11,8 +11,9 @@ import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { Progress } from "@/components/ui/progress"
 import { personalizeWellnessSuggestions, type PersonalizedWellnessSuggestionsOutput } from "@/ai/flows/personalized-wellness-suggestions-flow"
-import { HeartPulse, CheckCircle2, AlertCircle, TrendingUp, Info } from "lucide-react"
+import { HeartPulse, CircleCheck, AlertCircle, TrendingUp, Info } from "lucide-react"
 import { cn } from "@/lib/utils"
+import Link from "next/link"
 
 export default function AssessmentPage() {
   const [loading, setLoading] = useState(false)
@@ -102,15 +103,15 @@ export default function AssessmentPage() {
                 </p>
                 <div className="bg-secondary/50 p-6 rounded-3xl space-y-4">
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="text-primary h-5 w-5" />
+                    <CircleCheck className="text-primary h-5 w-5" />
                     <span>Private & Anonymous</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="text-primary h-5 w-5" />
+                    <CircleCheck className="text-primary h-5 w-5" />
                     <span>AI-Powered Insights</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <CheckCircle2 className="text-primary h-5 w-5" />
+                    <CircleCheck className="text-primary h-5 w-5" />
                     <span>Actionable Next Steps</span>
                   </div>
                 </div>
@@ -263,5 +264,3 @@ export default function AssessmentPage() {
     </div>
   )
 }
-
-import Link from "next/link"

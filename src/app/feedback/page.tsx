@@ -9,20 +9,58 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { ShieldCheck, Send, CheckCircle } from "lucide-react"
+import { ShieldCheck, Send, CircleCheck } from "lucide-react"
+import { getFirestore, useFirestore } from "@/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { errorEmitter } from "@/firebase/error-emitter"
+import { FirestorePermissionError } from "@/firebase/errors"
 
 export default function FeedbackPage() {
   const [submitted, setSubmitted] = useState(false)
   const [loading, setLoading] = useState(false)
+  const firestore = useFirestore()
+
+  const [formData, setFormData] = useState({
+    name: "",
+    age: "",
+    screenTime: "",
+    primaryHabit: "",
+    stressLevel: "",
+    sleepQuality: "",
+    suggestions: ""
+  })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (!firestore) return
+
     setLoading(true)
-    // Simulate API call to Firestore
-    setTimeout(() => {
-      setSubmitted(true)
-      setLoading(false)
-    }, 1500)
+
+    const feedbackData = {
+      name: formData.name || "Anonymous",
+      age: parseInt(formData.age),
+      screenTime: parseFloat(formData.screenTime),
+      primaryHabit: formData.primaryHabit,
+      stressLevel: parseInt(formData.stressLevel),
+      sleepQuality: formData.sleepQuality,
+      suggestions: formData.suggestions,
+      createdAt: serverTimestamp()
+    }
+
+    addDoc(collection(firestore, "feedback"), feedbackData)
+      .then(() => {
+        setSubmitted(true)
+        setLoading(false)
+      })
+      .catch(async (error) => {
+        const permissionError = new FirestorePermissionError({
+          path: "feedback",
+          operation: "create",
+          requestResourceData: feedbackData,
+        });
+        errorEmitter.emit("permission-error", permissionError);
+        setLoading(false)
+      })
   }
 
   if (submitted) {
@@ -32,7 +70,7 @@ export default function FeedbackPage() {
         <div className="container mx-auto px-4 py-32 flex items-center justify-center">
           <Card className="max-w-md w-full shadow-2xl border-none text-center p-8 space-y-6">
             <div className="h-20 w-20 bg-green-100 rounded-full flex items-center justify-center text-green-600 mx-auto">
-              <CheckCircle className="h-10 w-10" />
+              <CircleCheck className="h-10 w-10" />
             </div>
             <div className="space-y-2">
               <h2 className="text-3xl font-bold text-primary">Success!</h2>
@@ -64,55 +102,106 @@ export default function FeedbackPage() {
             </div>
             <form onSubmit={handleSubmit}>
               <CardContent className="space-y-6 p-8">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Name (Optional)</Label>
+                  <Input 
+                    id="name" 
+                    placeholder="Leave blank for anonymity" 
+                    className="rounded-xl h-12"
+                    value={formData.name}
+                    onChange={(e) => setFormData({...formData, name: e.target.value})}
+                  />
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div className="space-y-2">
                     <Label htmlFor="age">Age</Label>
-                    <Input id="age" type="number" placeholder="e.g. 20" required className="rounded-xl h-12" />
+                    <Input 
+                      id="age" 
+                      type="number" 
+                      placeholder="e.g. 20" 
+                      required 
+                      className="rounded-xl h-12"
+                      value={formData.age}
+                      onChange={(e) => setFormData({...formData, age: e.target.value})}
+                    />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="level">Year of Study</Label>
-                    <Select required>
-                      <SelectTrigger className="rounded-xl h-12">
-                        <SelectValue placeholder="Select year" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="1">1st Year</SelectItem>
-                        <SelectItem value="2">2nd Year</SelectItem>
-                        <SelectItem value="3">3rd Year</SelectItem>
-                        <SelectItem value="4">4th Year+</SelectItem>
-                        <SelectItem value="grad">Graduate</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="screenTime">Daily Screen Time (Hours)</Label>
+                    <Input 
+                      id="screenTime" 
+                      type="number" 
+                      step="0.5" 
+                      placeholder="e.g. 5.5" 
+                      required 
+                      className="rounded-xl h-12"
+                      value={formData.screenTime}
+                      onChange={(e) => setFormData({...formData, screenTime: e.target.value})}
+                    />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Primary Digital Habit</Label>
-                  <Select required>
+                  <Label>Main Digital Habit Problem</Label>
+                  <Select 
+                    required 
+                    onValueChange={(val) => setFormData({...formData, primaryHabit: val})}
+                  >
                     <SelectTrigger className="rounded-xl h-12">
                       <SelectValue placeholder="What consumes most of your time?" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="social">Social Media Scrolling</SelectItem>
                       <SelectItem value="gaming">Gaming</SelectItem>
-                      <SelectItem value="streaming">Video Streaming (Netflix/YouTube)</SelectItem>
+                      <SelectItem value="streaming">Video Streaming</SelectItem>
                       <SelectItem value="work">Study/Work</SelectItem>
                       <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="stress">Current Stress Level (1-10)</Label>
-                  <Input id="stress" type="number" min="1" max="10" placeholder="How stressed do you feel?" required className="rounded-xl h-12" />
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="space-y-2">
+                    <Label htmlFor="stress">Stress Level (1-10)</Label>
+                    <Input 
+                      id="stress" 
+                      type="number" 
+                      min="1" 
+                      max="10" 
+                      placeholder="1 (Low) to 10 (High)" 
+                      required 
+                      className="rounded-xl h-12"
+                      value={formData.stressLevel}
+                      onChange={(e) => setFormData({...formData, stressLevel: e.target.value})}
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Sleep Quality</Label>
+                    <Select 
+                      required 
+                      onValueChange={(val) => setFormData({...formData, sleepQuality: val})}
+                    >
+                      <SelectTrigger className="rounded-xl h-12">
+                        <SelectValue placeholder="Select quality" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="Poor">Poor</SelectItem>
+                        <SelectItem value="Fair">Fair</SelectItem>
+                        <SelectItem value="Good">Good</SelectItem>
+                        <SelectItem value="Excellent">Excellent</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="feedback">Anything else you'd like to share?</Label>
+                  <Label htmlFor="suggestions">Suggestions / Additional Comments</Label>
                   <Textarea 
-                    id="feedback" 
+                    id="suggestions" 
                     placeholder="Describe how your digital habits impact your daily life..." 
                     className="rounded-xl min-h-[120px]"
+                    value={formData.suggestions}
+                    onChange={(e) => setFormData({...formData, suggestions: e.target.value})}
                   />
                 </div>
               </CardContent>

@@ -1,0 +1,68 @@
+
+{
+  "entities": {
+    "Feedback": {
+      "title": "Student Feedback",
+      "description": "Anonymous digital wellness feedback from students.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Optional name of the student"
+        },
+        "age": {
+          "type": "number",
+          "description": "Age of the student"
+        },
+        "screenTime": {
+          "type": "number",
+          "description": "Daily screen time in hours"
+        },
+        "primaryHabit": {
+          "type": "string",
+          "description": "Main digital habit problem or focus area"
+        },
+        "stressLevel": {
+          "type": "number",
+          "description": "Reported stress level (1-10)"
+        },
+        "sleepQuality": {
+          "type": "string",
+          "enum": [
+            "Poor",
+            "Fair",
+            "Good",
+            "Excellent"
+          ],
+          "description": "Self-reported sleep quality"
+        },
+        "suggestions": {
+          "type": "string",
+          "description": "Suggestions or additional feedback"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "age",
+        "screenTime",
+        "primaryHabit",
+        "stressLevel",
+        "sleepQuality"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "google.com"
+    ]
+  },
+  "firestore": {
+    "/feedback/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "Collection of anonymous student feedback entries."
+    }
+  }
+}
