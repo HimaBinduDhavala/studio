@@ -19,77 +19,61 @@ export function Navigation() {
 
   return (
     <nav className="fixed top-6 left-0 right-0 z-50 px-4 pointer-events-none">
-      <div className="container mx-auto flex h-16 items-center justify-between px-6 bg-white/80 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-full pointer-events-auto">
+      <div className="container mx-auto flex h-16 items-center justify-between px-6 bg-white/90 backdrop-blur-xl border border-white/40 shadow-[0_8px_32px_rgba(0,0,0,0.08)] rounded-full pointer-events-auto overflow-hidden">
+        {/* Logo */}
         <Link href="/" className="flex items-center gap-2 group shrink-0">
-          <div className="rounded-2xl bg-primary p-1.5 text-white shadow-lg group-hover:rotate-12 transition-transform">
+          <div className="rounded-xl bg-primary p-1.5 text-white shadow-lg group-hover:rotate-12 transition-transform">
             <Activity className="h-5 w-5" />
           </div>
-          <span className="font-headline text-xl font-black tracking-tighter text-foreground">MindfulScreen</span>
+          <span className="font-headline text-lg font-black tracking-tighter text-foreground hidden sm:inline-block">MindfulScreen</span>
         </Link>
 
-        {/* Desktop and Tablet Navigation */}
-        <div className="hidden lg:flex items-center gap-6">
+        {/* Navigation Items - Desktop and tablet focused single row */}
+        <div className="flex items-center gap-1 sm:gap-4 md:gap-6 overflow-x-auto no-scrollbar scroll-smooth">
           {navItems.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               className={cn(
-                "text-sm font-bold transition-all hover:text-primary relative group flex items-center gap-2 whitespace-nowrap",
+                "text-[10px] sm:text-xs md:text-sm font-bold transition-all hover:text-primary relative group flex items-center gap-1.5 whitespace-nowrap px-1 py-2",
                 pathname === item.href ? "text-primary" : "text-muted-foreground"
               )}
             >
-              <item.icon className="h-4 w-4 opacity-50 group-hover:opacity-100 transition-opacity" />
-              {item.name}
+              <item.icon className="h-3 w-3 sm:h-4 sm:w-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+              <span>{item.name}</span>
               {pathname === item.href && (
-                <span className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full animate-in fade-in zoom-in duration-300" />
+                <span className="absolute bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full" />
               )}
             </Link>
           ))}
           
+          {/* Auth Item - Placed at the end of the same row */}
           {user ? (
             <Link
               href="/admin/dashboard"
               className={cn(
-                "flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-full transition-all whitespace-nowrap",
+                "flex items-center gap-1.5 text-[10px] sm:text-xs md:text-sm font-bold px-3 py-1.5 rounded-full transition-all whitespace-nowrap",
                 pathname.startsWith("/admin") 
-                  ? "bg-primary text-white shadow-lg" 
-                  : "bg-secondary text-muted-foreground hover:bg-secondary/70"
+                  ? "bg-primary text-white shadow-md" 
+                  : "text-muted-foreground hover:text-primary hover:bg-secondary/50"
               )}
             >
-              <UserCircle className="h-4 w-4" />
-              Dashboard
+              <UserCircle className="h-3 w-3 sm:h-4 sm:w-4" />
+              <span>Dashboard</span>
             </Link>
           ) : (
             <Link
               href="/admin/login"
               className={cn(
-                "flex items-center gap-2 text-sm font-bold transition-all hover:text-primary group whitespace-nowrap",
+                "flex items-center gap-1.5 text-[10px] sm:text-xs md:text-sm font-bold transition-all hover:text-primary group whitespace-nowrap px-1 py-2",
                 pathname === "/admin/login" ? "text-primary" : "text-muted-foreground"
               )}
             >
-              <Lock className="h-4 w-4 opacity-50 group-hover:opacity-100 transition-opacity" />
-              Login
-            </Link>
-          )}
-        </div>
-
-        {/* Mobile-Friendly compact view for smaller screens */}
-        <div className="flex lg:hidden items-center gap-3">
-           {user ? (
-            <Link
-              href="/admin/dashboard"
-              className="p-2 bg-primary text-white rounded-full shadow-md"
-              title="Dashboard"
-            >
-              <UserCircle className="h-5 w-5" />
-            </Link>
-          ) : (
-            <Link
-              href="/admin/login"
-              className="p-2 bg-secondary text-muted-foreground rounded-full"
-              title="Admin Login"
-            >
-              <Lock className="h-5 w-5" />
+              <Lock className="h-3 w-3 sm:h-4 sm:w-4 opacity-50 group-hover:opacity-100 transition-opacity" />
+              <span>Login</span>
+              {pathname === "/admin/login" && (
+                <span className="absolute bottom-1 left-0 right-0 h-0.5 bg-primary rounded-full" />
+              )}
             </Link>
           )}
         </div>
