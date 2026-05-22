@@ -4,7 +4,8 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { LayoutDashboard, ShieldCheck, HeartPulse, ListChecks, Lock } from "lucide-react"
+import { ShieldCheck, HeartPulse, ListChecks, Lock, UserCircle } from "lucide-react"
+import { useUser } from "@/firebase"
 
 const navItems = [
   { name: "Education", href: "/", icon: ShieldCheck },
@@ -15,6 +16,7 @@ const navItems = [
 
 export function Navigation() {
   const pathname = usePathname()
+  const { user } = useUser()
 
   return (
     <nav className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
@@ -39,16 +41,30 @@ export function Navigation() {
               {item.name}
             </Link>
           ))}
-          <Link
-            href="/admin/login"
-            className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary"
-          >
-            <Lock className="h-4 w-4" />
-            Admin
-          </Link>
-        </div>
+          
+          <div className="w-px h-6 bg-border mx-2" />
 
-        {/* Mobile menu could be added here, but following instructions for simplicity first */}
+          {user ? (
+            <Link
+              href="/admin/dashboard"
+              className={cn(
+                "flex items-center gap-1.5 text-sm font-medium transition-colors hover:text-primary",
+                pathname.startsWith("/admin") ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              <UserCircle className="h-4 w-4" />
+              Admin Portal
+            </Link>
+          ) : (
+            <Link
+              href="/admin/login"
+              className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-primary"
+            >
+              <Lock className="h-4 w-4" />
+              Admin Login
+            </Link>
+          )}
+        </div>
       </div>
     </nav>
   )
