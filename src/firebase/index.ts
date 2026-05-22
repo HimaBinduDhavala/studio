@@ -1,9 +1,9 @@
 
 'use client';
 
-import { initializeApp, getApps, getApp, FirebaseApp } from 'firebase/app';
-import { getFirestore, Firestore } from 'firebase/firestore';
-import { getAuth, Auth } from 'firebase/auth';
+import { initializeApp, getApps, getApp } from 'firebase/app';
+import { getFirestore } from 'firebase/firestore';
+import { getAuth } from 'firebase/auth';
 import { firebaseConfig, isFirebaseConfigValid } from './config';
 
 /**
@@ -11,11 +11,8 @@ import { firebaseConfig, isFirebaseConfigValid } from './config';
  * Returns null for services if the configuration is invalid to prevent runtime crashes.
  */
 export function initializeFirebase() {
-  // Check if configuration is valid before attempting initialization
   if (!isFirebaseConfigValid()) {
-    // We log a warning instead of an error to avoid triggering the Next.js error overlay
-    // during the initial setup phase.
-    console.warn('Firebase configuration is pending. Please configure your .env file.');
+    // Return null silently; the FirebaseClientProvider handles this by showing the setup UI
     return null;
   }
 
@@ -25,7 +22,8 @@ export function initializeFirebase() {
     const auth = getAuth(app);
     return { app, firestore, auth };
   } catch (error) {
-    console.error('Error initializing Firebase:', error);
+    // If initialization fails due to malformed config, log it and return null
+    console.error('Firebase initialization error:', error);
     return null;
   }
 }

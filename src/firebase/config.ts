@@ -15,12 +15,18 @@ export const firebaseConfig = {
 };
 
 /**
- * Validates if the essential Firebase configuration properties are present.
+ * Validates if the essential Firebase configuration properties are present and valid.
+ * This prevents the app from crashing due to missing or placeholder credentials.
  */
 export const isFirebaseConfigValid = () => {
-  return !!(
-    firebaseConfig.apiKey &&
-    firebaseConfig.projectId &&
-    firebaseConfig.appId
-  );
+  const { apiKey, projectId, appId } = firebaseConfig;
+  
+  // Basic presence check
+  if (!apiKey || !projectId || !appId) return false;
+
+  // Placeholder check to prevent runtime errors with default templates
+  const placeholders = ['your-api-key', 'your-project-id', 'your-app-id'];
+  if (placeholders.some(p => [apiKey, projectId, appId].includes(p))) return false;
+
+  return true;
 };
