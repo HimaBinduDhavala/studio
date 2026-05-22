@@ -18,9 +18,14 @@
           "type": "number",
           "description": "Daily screen time in hours"
         },
-        "primaryHabit": {
+        "primaryHabits": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of digital habit problems identified by the student"
+        },
+        "otherHabitDetail": {
           "type": "string",
-          "description": "Main digital habit problem or focus area"
+          "description": "Custom habit description if 'Other' was selected"
         },
         "stressLevel": {
           "type": "number",
@@ -48,7 +53,7 @@
       "required": [
         "age",
         "screenTime",
-        "primaryHabit",
+        "primaryHabits",
         "stressLevel",
         "sleepQuality"
       ]
