@@ -57,6 +57,23 @@
         "stressLevel",
         "sleepQuality"
       ]
+    },
+    "UserAnalytics": {
+      "title": "User Analytics Record",
+      "description": "Daily digital wellness data for tracking progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "screenTime": { "type": "number" },
+        "gamingHours": { "type": "number" },
+        "socialHours": { "type": "number" },
+        "studyHours": { "type": "number" },
+        "wellnessScore": { "type": "number" },
+        "detoxCompleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "date", "screenTime", "wellnessScore"]
     }
   },
   "auth": {
@@ -68,6 +85,10 @@
     "/feedback/{feedbackId}": {
       "schema": "Feedback",
       "description": "Collection of anonymous student feedback entries."
+    },
+    "/userAnalytics/{analyticsId}": {
+      "schema": "UserAnalytics",
+      "description": "Collection of daily analytics for logged-in users."
     }
   }
 }

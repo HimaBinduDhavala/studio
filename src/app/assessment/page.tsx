@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState } from "react"
@@ -19,17 +20,28 @@ import {
   ArrowRight,
   ShieldCheck,
   Zap,
-  ChevronLeft
+  ChevronLeft,
+  Gamepad2,
+  Smartphone,
+  BookOpen
 } from "lucide-react"
 import { personalizeWellnessSuggestions } from "@/ai/flows/personalized-wellness-suggestions-flow"
 import { cn } from "@/lib/utils"
 import Link from "next/link"
+import { useUser, useFirestore } from "@/firebase"
+import { collection, addDoc, serverTimestamp } from "firebase/firestore"
+import { format } from "date-fns"
 
 export default function AssessmentPage() {
+  const { user } = useUser()
+  const firestore = useFirestore()
   const [loading, setLoading] = useState(false)
   const [step, setStep] = useState(1)
   const [formData, setFormData] = useState({
     screenTimeHours: 4,
+    gamingHours: 1,
+    socialHours: 2,
+    studyHours: 3,
     sleepHours: 7,
     stressLevel: 5,
     studyDistractionLevel: 5,
@@ -44,12 +56,12 @@ export default function AssessmentPage() {
   const calculateScore = () => {
     let score = 100
     
-    // Penalties logic preserved
-    if (formData.screenTimeHours > 4) score -= Math.min(35, (formData.screenTimeHours - 4) * 4)
-    if (formData.sleepHours < 8) score -= Math.min(25, (8 - formData.sleepHours) * 6)
-    if (formData.bedtimeUsage) score -= 15
-    if (formData.stressLevel > 3) score -= (formData.stressLevel - 3) * 2.5
-    if (formData.studyDistractionLevel > 3) score -= (formData.studyDistractionLevel - 3) * 2.5
+    if (formData.screenTimeHours > 6) score -= Math.min(30, (formData.screenTimeHours - 6) * 5)
+    if (formData.sleepHours < 7) score -= Math.min(20, (7 - formData.sleepHours) * 10)
+    if (formData.bedtimeUsage) score -= 10
+    if (formData.stressLevel > 6) score -= (formData.stressLevel - 6) * 5
+    if (formData.studyDistractionLevel > 6) score -= (formData.studyDistractionLevel - 6) * 5
+    if (formData.gamingHours > 3) score -= (formData.gamingHours - 3) * 5
     
     const finalScore = Math.max(0, Math.min(100, Math.round(score)))
     
@@ -68,6 +80,7 @@ export default function AssessmentPage() {
     const { score, category } = calculateScore()
     
     try {
+      // 1. Get AI suggestions
       const aiResponse = await personalizeWellnessSuggestions({
         screenTimeHours: formData.screenTimeHours,
         sleepHours: formData.sleepHours,
@@ -76,6 +89,21 @@ export default function AssessmentPage() {
         studyDistractionLevel: formData.studyDistractionLevel,
         riskCategory: category
       })
+
+      // 2. Save to Firestore if user is logged in
+      if (user && firestore) {
+        addDoc(collection(firestore, "userAnalytics"), {
+          userId: user.uid,
+          date: format(new Date(), "yyyy-MM-dd"),
+          screenTime: formData.screenTimeHours,
+          gamingHours: formData.gamingHours,
+          socialHours: formData.socialHours,
+          studyHours: formData.studyHours,
+          wellnessScore: score,
+          detoxCompleted: false, // Placeholder, can be updated from detox page
+          createdAt: serverTimestamp()
+        })
+      }
       
       setResult({
         score,
@@ -103,17 +131,27 @@ export default function AssessmentPage() {
                   <Activity className="h-12 w-12" />
                 </div>
                 <div className="space-y-3">
-                  <CardTitle className="text-5xl font-black tracking-tighter">Your Score</CardTitle>
-                  <CardDescription className="text-xl max-w-md mx-auto">Discover how your digital habits impact your wellbeing with our AI diagnostic.</CardDescription>
+                  <CardTitle className="text-5xl font-black tracking-tighter">Wellness Pulse</CardTitle>
+                  <CardDescription className="text-xl max-w-md mx-auto">
+                    {user ? "Track your daily digital health and build a visual history of your progress." : "Take a quick snapshot of your digital habits and get AI-powered advice."}
+                  </CardDescription>
                 </div>
               </CardHeader>
               <CardContent className="space-y-10 px-12 pb-16">
+                {!user && (
+                  <div className="bg-amber-50 border-2 border-amber-100 rounded-[32px] p-6 text-center space-y-3">
+                    <p className="text-amber-700 font-bold text-sm">Want to track your progress over time?</p>
+                    <Button variant="outline" className="rounded-full border-amber-200 text-amber-700 hover:bg-amber-100" asChild>
+                      <Link href="/admin/login">Sign in to save data</Link>
+                    </Button>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   {[
-                    { icon: Zap, label: "Instant Analysis", color: "text-amber-500", bg: "bg-amber-50" },
-                    { icon: ShieldCheck, label: "100% Anonymous", color: "text-emerald-500", bg: "bg-emerald-50" },
-                    { icon: Brain, label: "AI Personalized", color: "text-indigo-500", bg: "bg-indigo-50" },
-                    { icon: CircleCheck, label: "Validated Metrics", color: "text-blue-500", bg: "bg-blue-50" },
+                    { icon: Zap, label: "Real-time Analytics", color: "text-amber-500", bg: "bg-amber-50" },
+                    { icon: ShieldCheck, label: "Private Data", color: "text-emerald-500", bg: "bg-emerald-50" },
+                    { icon: Brain, label: "AI Wellness Coach", color: "text-indigo-500", bg: "bg-indigo-50" },
+                    { icon: CircleCheck, label: "Daily Progress", color: "text-blue-500", bg: "bg-blue-50" },
                   ].map((item, i) => (
                     <div key={i} className="flex items-center gap-4 p-5 bg-white rounded-3xl border shadow-sm transition-transform hover:scale-[1.03]">
                       <div className={cn("p-3 rounded-2xl shadow-inner", item.bg)}>
@@ -126,7 +164,7 @@ export default function AssessmentPage() {
               </CardContent>
               <CardFooter className="px-12 pb-16">
                 <Button className="w-full rounded-full h-20 text-xl font-black shadow-2xl shadow-primary/30 btn-hover-effect" onClick={() => setStep(2)}>
-                  Start Assessment <ArrowRight className="ml-2 h-6 w-6" />
+                  Start Tracking <ArrowRight className="ml-2 h-6 w-6" />
                 </Button>
               </CardFooter>
             </Card>
@@ -138,105 +176,116 @@ export default function AssessmentPage() {
                 <CardHeader className="border-b bg-secondary/30 px-10 py-10 flex flex-row items-center justify-between">
                   <div className="space-y-1">
                     <CardTitle className="font-black text-3xl flex items-center gap-3">
-                      <Activity className="h-8 w-8 text-primary" /> Daily Habits
+                      <Activity className="h-8 w-8 text-primary" /> Daily Input
                     </CardTitle>
-                    <CardDescription className="text-base">Take a moment to reflect on your typical day.</CardDescription>
+                    <CardDescription className="text-base">Log today's usage for your progress dashboard.</CardDescription>
                   </div>
                   <Button variant="ghost" size="icon" className="rounded-2xl" onClick={() => setStep(1)}>
                     <ChevronLeft className="h-6 w-6" />
                   </Button>
                 </CardHeader>
-                <CardContent className="space-y-10 p-10">
-                  {/* Screen Time */}
-                  <div className="space-y-6">
-                    <div className="flex justify-between items-end">
-                      <Label htmlFor="screenTime" className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-                        <Clock className="h-4 w-4 text-primary" /> Daily Screen Usage
-                      </Label>
-                      <span className="text-primary font-black text-4xl">{formData.screenTimeHours}h</span>
+                <CardContent className="space-y-12 p-10">
+                  {/* Usage Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    <div className="space-y-6">
+                      <div className="flex justify-between items-end">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                          <Smartphone className="h-3 w-3" /> Total Screen Time
+                        </Label>
+                        <span className="text-primary font-black text-2xl">{formData.screenTimeHours}h</span>
+                      </div>
+                      <Input 
+                        type="range" min="0" max="18" step="0.5"
+                        value={formData.screenTimeHours}
+                        onChange={(e) => setFormData({...formData, screenTimeHours: parseFloat(e.target.value)})}
+                        className="accent-primary h-2"
+                      />
                     </div>
-                    <Input 
-                      id="screenTime" 
-                      type="range" 
-                      min="0" 
-                      max="18" 
-                      step="0.5"
-                      value={formData.screenTimeHours}
-                      onChange={(e) => setFormData({...formData, screenTimeHours: parseFloat(e.target.value)})}
-                      className="h-3 bg-secondary rounded-full appearance-none cursor-pointer accent-primary"
-                    />
+                    <div className="space-y-6">
+                      <div className="flex justify-between items-end">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                          <Gamepad2 className="h-3 w-3" /> Gaming Usage
+                        </Label>
+                        <span className="text-emerald-600 font-black text-2xl">{formData.gamingHours}h</span>
+                      </div>
+                      <Input 
+                        type="range" min="0" max="10" step="0.5"
+                        value={formData.gamingHours}
+                        onChange={(e) => setFormData({...formData, gamingHours: parseFloat(e.target.value)})}
+                        className="accent-emerald-500 h-2"
+                      />
+                    </div>
+                    <div className="space-y-6">
+                      <div className="flex justify-between items-end">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                          <Sparkles className="h-3 w-3 text-indigo-400" /> Social Media
+                        </Label>
+                        <span className="text-indigo-600 font-black text-2xl">{formData.socialHours}h</span>
+                      </div>
+                      <Input 
+                        type="range" min="0" max="10" step="0.5"
+                        value={formData.socialHours}
+                        onChange={(e) => setFormData({...formData, socialHours: parseFloat(e.target.value)})}
+                        className="accent-indigo-500 h-2"
+                      />
+                    </div>
+                    <div className="space-y-6">
+                      <div className="flex justify-between items-end">
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                          <BookOpen className="h-3 w-3 text-amber-500" /> Deep Study
+                        </Label>
+                        <span className="text-amber-600 font-black text-2xl">{formData.studyHours}h</span>
+                      </div>
+                      <Input 
+                        type="range" min="0" max="12" step="0.5"
+                        value={formData.studyHours}
+                        onChange={(e) => setFormData({...formData, studyHours: parseFloat(e.target.value)})}
+                        className="accent-amber-500 h-2"
+                      />
+                    </div>
                   </div>
 
-                  {/* Sleep Hours */}
-                  <div className="space-y-6">
+                  <div className="space-y-6 pt-6 border-t">
                     <div className="flex justify-between items-end">
-                      <Label htmlFor="sleep" className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground flex items-center gap-2">
-                        <Moon className="h-4 w-4 text-indigo-500" /> Sleep Duration
-                      </Label>
-                      <span className="text-indigo-600 font-black text-4xl">{formData.sleepHours}h</span>
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Sleep Duration</Label>
+                      <span className="text-blue-600 font-black text-2xl">{formData.sleepHours}h</span>
                     </div>
                     <Input 
-                      id="sleep" 
-                      type="range" 
-                      min="3" 
-                      max="12" 
-                      step="0.5"
+                      type="range" min="3" max="12" step="0.5"
                       value={formData.sleepHours}
                       onChange={(e) => setFormData({...formData, sleepHours: parseFloat(e.target.value)})}
-                      className="h-3 bg-secondary rounded-full appearance-none cursor-pointer accent-indigo-500"
+                      className="accent-blue-500 h-2"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
                     <div className="space-y-6">
                       <div className="flex justify-between items-end">
-                        <Label htmlFor="stress" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Stress Level (1-10)</Label>
-                        <span className="text-amber-600 font-black text-xl">{formData.stressLevel}</span>
+                        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Stress Level</Label>
+                        <span className="text-rose-600 font-black text-xl">{formData.stressLevel}/10</span>
                       </div>
                       <Input 
-                        id="stress" 
-                        type="range" 
-                        min="1" 
-                        max="10" 
-                        step="1"
+                        type="range" min="1" max="10" step="1"
                         value={formData.stressLevel}
                         onChange={(e) => setFormData({...formData, stressLevel: parseInt(e.target.value)})}
-                        className="accent-amber-500 h-2"
-                      />
-                    </div>
-
-                    <div className="space-y-6">
-                      <div className="flex justify-between items-end">
-                        <Label htmlFor="distraction" className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Study Distraction</Label>
-                        <span className="text-rose-600 font-black text-xl">{formData.studyDistractionLevel}</span>
-                      </div>
-                      <Input 
-                        id="distraction" 
-                        type="range" 
-                        min="1" 
-                        max="10" 
-                        step="1"
-                        value={formData.studyDistractionLevel}
-                        onChange={(e) => setFormData({...formData, studyDistractionLevel: parseInt(e.target.value)})}
                         className="accent-rose-500 h-2"
                       />
                     </div>
-                  </div>
-
-                  <div className="flex items-center justify-between p-6 bg-primary/5 rounded-[32px] border-2 border-primary/10 shadow-inner">
-                    <div className="space-y-1">
-                      <Label className="text-lg font-black tracking-tight">Bedtime usage?</Label>
-                      <p className="text-sm text-muted-foreground font-medium">Within 60 minutes of sleep</p>
+                    <div className="flex items-center justify-between p-6 bg-primary/5 rounded-[32px] border-2 border-primary/10">
+                      <div className="space-y-1">
+                        <Label className="text-lg font-black tracking-tight">Late Night Usage?</Label>
+                        <p className="text-[10px] text-muted-foreground font-bold uppercase">Before Bed</p>
+                      </div>
+                      <Switch 
+                        checked={formData.bedtimeUsage}
+                        onCheckedChange={(checked) => setFormData({...formData, bedtimeUsage: checked})}
+                      />
                     </div>
-                    <Switch 
-                      checked={formData.bedtimeUsage}
-                      onCheckedChange={(checked) => setFormData({...formData, bedtimeUsage: checked})}
-                    />
                   </div>
                 </CardContent>
                 <CardFooter className="flex flex-col gap-4 p-10 bg-secondary/20">
                   <Button className="w-full rounded-full h-16 font-black text-xl shadow-xl shadow-primary/20 btn-hover-effect" disabled={loading} type="submit">
-                    {loading ? "AI Processing..." : "Generate My Report"}
+                    {loading ? "Processing AI Insights..." : "Save Today's Progress"}
                   </Button>
                 </CardFooter>
               </form>
@@ -252,27 +301,14 @@ export default function AssessmentPage() {
                   result.category === "Moderate Risk" ? "bg-amber-500" : "bg-destructive"
                 )} />
                 <CardHeader className="text-center pb-4 pt-12">
-                  <CardTitle className="text-xs text-muted-foreground uppercase tracking-[0.4em] font-black">Digital Health Index</CardTitle>
+                  <CardTitle className="text-xs text-muted-foreground uppercase tracking-[0.4em] font-black">Today's Wellness Index</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-12 pb-16">
                   <div className="relative h-64 w-64 mx-auto flex items-center justify-center">
                     <svg className="w-full h-full transform -rotate-90">
+                      <circle cx="128" cy="128" r="110" stroke="currentColor" strokeWidth="24" fill="transparent" className="text-secondary" />
                       <circle
-                        cx="128"
-                        cy="128"
-                        r="110"
-                        stroke="currentColor"
-                        strokeWidth="24"
-                        fill="transparent"
-                        className="text-secondary"
-                      />
-                      <circle
-                        cx="128"
-                        cy="128"
-                        r="110"
-                        stroke="currentColor"
-                        strokeWidth="24"
-                        fill="transparent"
+                        cx="128" cy="128" r="110" stroke="currentColor" strokeWidth="24" fill="transparent"
                         strokeDasharray={2 * Math.PI * 110}
                         strokeDashoffset={2 * Math.PI * 110 * (1 - result.score / 100)}
                         strokeLinecap="round"
@@ -298,18 +334,10 @@ export default function AssessmentPage() {
                       {result.category}
                     </div>
                     <p className="text-muted-foreground text-2xl font-medium leading-tight">
-                      {result.category === "Healthy Balance" ? "Excellent work! Your digital life is in perfect harmony." :
-                       result.category === "Moderate Risk" ? "Noticeable impact detected. Small changes will make a big difference." :
-                       "Warning signs present. It's time to prioritize your focus and sleep hygiene."}
+                      {result.category === "Healthy Balance" ? "Data saved! You're maintaining a great balance." :
+                       result.category === "Moderate Risk" ? "Daily log complete. Watch your usage trends this week." :
+                       "Log recorded. Review your dashboard for recovery tips."}
                     </p>
-                  </div>
-
-                  <div className="px-10">
-                    <div className="flex justify-between text-[10px] font-black uppercase text-muted-foreground mb-3 tracking-widest">
-                      <span>Performance Baseline</span>
-                      <span>{result.score}%</span>
-                    </div>
-                    <Progress value={result.score} className="h-4 rounded-full" />
                   </div>
                 </CardContent>
               </Card>
@@ -320,7 +348,6 @@ export default function AssessmentPage() {
                     <Sparkles className="text-amber-500 h-8 w-8" />
                     AI Action Plan
                   </CardTitle>
-                  <CardDescription className="text-lg">Personalized recommendations based on your unique data profile.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6 p-10">
                   {result.suggestions.map((suggestion, idx) => (
@@ -333,11 +360,11 @@ export default function AssessmentPage() {
                   ))}
                 </CardContent>
                 <CardFooter className="flex-col gap-4 p-10 bg-secondary/10">
-                  <Button className="w-full rounded-full h-16 text-xl font-black shadow-xl btn-hover-effect" onClick={() => setStep(1)}>
-                    Retake Assessment
+                  <Button className="w-full rounded-full h-16 text-xl font-black shadow-xl btn-hover-effect" asChild>
+                    <Link href="/dashboard">View Progress Dashboard</Link>
                   </Button>
-                  <Button variant="outline" className="w-full rounded-full h-16 border-2 text-lg font-bold btn-hover-effect" asChild>
-                    <Link href="/detox">Join 7-Day Detox Challenge</Link>
+                  <Button variant="outline" className="w-full rounded-full h-16 border-2 text-lg font-bold btn-hover-effect" onClick={() => setStep(1)}>
+                    Log Another Entry
                   </Button>
                 </CardFooter>
               </Card>

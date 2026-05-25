@@ -1,14 +1,16 @@
+
 "use client"
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { UserCircle, Activity } from "lucide-react"
+import { UserCircle, Activity, LayoutDashboard } from "lucide-react"
 import { useUser } from "@/firebase"
 
 const navItems = [
   { name: "Education", href: "/" },
-  { name: "Wellness Score", href: "/assessment" },
+  { name: "Take Assessment", href: "/assessment" },
+  { name: "My Progress", href: "/dashboard" },
   { name: "Detox Challenge", href: "/detox" },
   { name: "Pulse Feedback", href: "/feedback" },
 ]
@@ -39,13 +41,13 @@ export function Navigation() {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "text-[13px] font-bold transition-all hover:text-primary relative px-3 py-1.5 whitespace-nowrap",
+                  "text-[12px] font-bold transition-all hover:text-primary relative px-2.5 py-1.5 whitespace-nowrap uppercase tracking-wider",
                   pathname === item.href ? "text-primary" : "text-muted-foreground"
                 )}
               >
                 {item.name}
                 {pathname === item.href && (
-                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary rounded-full" />
+                  <span className="absolute bottom-0 left-2.5 right-2.5 h-0.5 bg-primary rounded-full" />
                 )}
               </Link>
             ))}
@@ -53,30 +55,29 @@ export function Navigation() {
         </div>
 
         {/* Right: Auth Action */}
-        <div className="flex items-center shrink-0">
-          {user ? (
+        <div className="flex items-center shrink-0 gap-2">
+          {user && (
             <Link
               href="/admin/dashboard"
-              title="Admin Dashboard"
+              title="Admin Panel"
               className={cn(
-                "flex items-center justify-center h-9 w-9 rounded-full bg-primary text-white shadow-md transition-all hover:scale-105 active:scale-95",
-                pathname.startsWith("/admin") && "ring-2 ring-primary ring-offset-2"
+                "flex items-center justify-center h-9 w-9 rounded-full bg-slate-100 text-slate-600 transition-all hover:bg-slate-200",
+                pathname === "/admin/dashboard" && "bg-primary/10 text-primary"
               )}
             >
-              <UserCircle className="h-5 w-5" />
-            </Link>
-          ) : (
-            <Link
-              href="/admin/login"
-              title="Admin Login"
-              className={cn(
-                "flex items-center justify-center h-9 w-9 rounded-full bg-primary text-white shadow-md transition-all hover:scale-105 active:scale-95",
-                pathname === "/admin/login" && "ring-2 ring-primary ring-offset-2"
-              )}
-            >
-              <UserCircle className="h-5 w-5" />
+              <LayoutDashboard className="h-4 w-4" />
             </Link>
           )}
+          <Link
+            href={user ? "/admin/dashboard" : "/admin/login"}
+            title={user ? "Profile" : "Admin Login"}
+            className={cn(
+              "flex items-center justify-center h-9 w-9 rounded-full bg-primary text-white shadow-md transition-all hover:scale-105 active:scale-95",
+              pathname.includes("/admin") && "ring-2 ring-primary ring-offset-2"
+            )}
+          >
+            <UserCircle className="h-5 w-5" />
+          </Link>
         </div>
       </div>
     </nav>
