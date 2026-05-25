@@ -14,25 +14,30 @@ import {
   Gamepad2, Share2, BookOpen, Calendar, ArrowRight, Plus
 } from "lucide-react"
 import { useUser, useFirestore, useCollection } from "@/firebase"
-import { collection, query, where, orderBy, limit } from "firebase/firestore"
+import { collection, query, where } from "firebase/firestore"
 import Link from "next/link"
-import { format, subDays, isSameDay } from "date-fns"
+import { format, subDays, isSameDay, parseISO } from "date-fns"
 
 export default function UserDashboard() {
   const { user, loading: authLoading } = useUser()
   const firestore = useFirestore()
 
+  // Simplified query to avoid the need for composite indexes
   const analyticsQuery = useMemo(() => {
     if (!user || !firestore) return null
     return query(
       collection(firestore, "userAnalytics"),
-      where("userId", "==", user.uid),
-      orderBy("date", "desc"),
-      limit(7)
+      where("userId", "==", user.uid)
     )
   }, [user, firestore])
 
-  const { data: analyticsData, loading: dataLoading } = useCollection<any>(analyticsQuery)
+  const { data: rawAnalyticsData, loading: dataLoading } = useCollection<any>(analyticsQuery)
+
+  // Sort data client-side to handle the missing index issue
+  const analyticsData = useMemo(() => {
+    if (!rawAnalyticsData) return []
+    return [...rawAnalyticsData].sort((a, b) => b.date.localeCompare(a.date))
+  }, [rawAnalyticsData])
 
   // Generate 7 days of display data (with defaults if missing)
   const chartData = useMemo(() => {
@@ -64,17 +69,19 @@ export default function UserDashboard() {
     }
 
     const latest = analyticsData[0]
-    const avgScreen = analyticsData.reduce((acc, curr) => acc + curr.screenTime, 0) / analyticsData.length
-    const avgWellness = analyticsData.reduce((acc, curr) => acc + curr.wellnessScore, 0) / analyticsData.length
+    const recent7 = analyticsData.slice(0, 7)
+    const avgScreen = recent7.reduce((acc, curr) => acc + curr.screenTime, 0) / recent7.length
+    const avgWellness = recent7.reduce((acc, curr) => acc + curr.wellnessScore, 0) / recent7.length
     
     // Calculate streak
     let streak = 0
-    for (let i = 0; i < analyticsData.length; i++) {
+    for (let i = 0; i < 30; i++) { // Check up to last 30 days
       const d = subDays(new Date(), i)
       if (analyticsData.some(r => r.date === format(d, "yyyy-MM-dd"))) {
         streak++
       } else {
-        break
+        // Only break if it's not today (allow for today to be missing if we haven't logged yet)
+        if (i > 0) break
       }
     }
 
